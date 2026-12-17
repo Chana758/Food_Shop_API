@@ -16,13 +16,12 @@ dist-ssr
 .vscode/*
 !.vscode/extensions.json
 .idea
-.DS_Store
 *.suo
 *.ntvs*
 *.njsproj
 *.sln
 *.sw?
 .env
+.env.*
+!.env.example
 .DS_Store
-.env.seed
-.env.seed.save

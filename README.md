@@ -10,7 +10,7 @@ A full-stack restaurant ordering system for a Cambodian food shop: a customer st
 
 🧩 **Backend repository:** https://github.com/Chana758/Food_Shop_Backend
 
-![Home](docs/screenshots/home.png)
+![Home](docs/screenshots/home.jpg)
 
 ## ⚠️ Demo notice
 
@@ -26,7 +26,7 @@ A full-stack restaurant ordering system for a Cambodian food shop: a customer st
 | Staff | `demo-staff@example.com` | `DemoStaff@2026` |
 | User  | `demo-user@example.com`  | `DemoUser@2026`  |
 
-These passwords are for this demo only.
+The login page has a button for each of them. The demo accounts can open every page, but can't delete or export data.
 
 ## Features
 
@@ -52,9 +52,9 @@ Everything Staff can do, plus:
 
 ## Screenshots
 
-| Categories | Admin dashboard |
-| --- | --- |
-| ![Categories](docs/screenshots/category.png) | ![Dashboard](docs/screenshots/dashboard.png) |
+| Menu | Admin dashboard | POS |
+| --- | --- | --- |
+| ![Menu](docs/screenshots/menu.jpg) | ![Dashboard](docs/screenshots/dashboard.jpg) | ![POS](docs/screenshots/pos.jpg) |
 
 ## Tech stack
 
@@ -73,14 +73,20 @@ Everything Staff can do, plus:
 git clone https://github.com/Chana758/Food_Shop_API.git
 cd Food_Shop_API
 npm install
-npm run dev
+npm run dev                  # http://localhost:5173
 ```
 
-By default the app uses the hosted backend. To use a local Laravel backend, copy the example file and fill in the values (API URL and Reverb for real-time updates):
+By default the app uses the hosted backend. To use your own, start the [Laravel API](https://github.com/Chana758/Food_Shop_Backend) on port 8000, then:
 
 ```bash
-cp .env.example .env.local
+cp .env.example .env.local   # restart npm run dev after this
 ```
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | development server |
+| `npm run build` | production build in `dist/` |
+| `npm run lint` | ESLint |
 
 ## Author
 
