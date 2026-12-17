@@ -1,73 +1,134 @@
-# Khmer-Fresh Food Shop 🥗
+# Khmer-Fresh — Restaurant Ordering Frontend
 
-A full-stack restaurant ordering system for a Cambodian food shop: a customer storefront with cart and checkout, plus an admin dashboard with a POS terminal, orders, delivery and reports. This repository contains the **React frontend**.
+Storefront and admin panel for **Khmer-Fresh**, a demo restaurant that serves Khmer food, drinks and coffee.
+Customers order in **Khmer or English** for delivery and book a table; staff run the counter, the kitchen and the deliveries from the same app.
 
-> ⚠️ **Practice / portfolio project.** All data is fake. Payments are simulated.
+![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
+![Vite](https://img.shields.io/badge/Vite-7-646CFF?logo=vite&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-4-06B6D4?logo=tailwindcss&logoColor=white)
+![TanStack Query](https://img.shields.io/badge/TanStack%20Query-5-FF4154?logo=reactquery&logoColor=white)
 
-🔗 **Live demo:** https://food-shop-api.vercel.app
+- **Live demo:** [food-shop-api.vercel.app](https://food-shop-api.vercel.app). The free API server sleeps when nobody uses it, so the first visit can take about a minute.
+- **Backend (Laravel API):** [Chana758/Food_Shop_Backend](https://github.com/Chana758/Food_Shop_Backend)
+- **Try it:** the login page has a button for each demo account: *Customer*, *Staff* and *Admin*.
 
-⏳ The backend runs on a free plan. If it has been idle, the first load can take about 50 seconds while the server wakes up.
+**In short**
 
-🧩 **Backend repository:** https://github.com/Chana758/Food_Shop_Backend
+- A complete restaurant system: menu, cart, checkout, reservations, POS, deliveries and reports.
+- Three roles: customers, staff and admins each see only what they may use.
+- Khmer and English, on phones and computers.
+- Waits politely for the free server: a "waking up" notice instead of an error.
 
-![Home](docs/screenshots/home.jpg)
+> **Practice project.** All data is invented and no real payment is possible. Please don't enter your real details; choose **Cash on Delivery** to test checkout.
 
-## ⚠️ Demo notice
+![Khmer-Fresh home page](docs/screenshots/home.jpg)
 
-- This is a demo with **fake data**. Data may be reset or deleted at any time.
-- **Do not use real accounts.** Please don't register with your real email, phone number, address or password. Use the demo accounts below.
-- **KHQR is demo only.** The QR code uses a fake merchant ID, so no real payment can be made or confirmed. Please do not try to pay with a real bank app. Use **Cash on Delivery** to test checkout.
+---
 
-## Demo accounts
+## Contents
 
-| Role  | Email                    | Password        |
-| ----- | ------------------------ | --------------- |
-| Admin | `demo-admin@example.com` | `DemoAdmin@2026` |
-| Staff | `demo-staff@example.com` | `DemoStaff@2026` |
-| User  | `demo-user@example.com`  | `DemoUser@2026`  |
+- [Features](#features)
+- [Screenshots](#screenshots)
+- [Demo accounts](#demo-accounts)
+- [Tech stack](#tech-stack)
+- [Project structure](#project-structure)
+- [Getting started](#getting-started)
+- [Deployment](#deployment)
+- [Author](#author)
 
-The login page has a button for each of them. The demo accounts can open every page, but can't delete or export data.
+---
 
 ## Features
 
-### Customer
-- Browse the menu by category, with search, price range and sorting
-- Product pages with discounts and customer reviews
-- Favorites, shopping cart and checkout (Cash on Delivery; KHQR is demo only)
-- Table reservation
-- Khmer / English language switch
+### Customers
+- **Menu** by category, with search, price range and sorting.
+- **Product pages** with discounts, stock and customer reviews.
+- **Favourites**, cart and checkout with a delivery fee and free delivery over a set amount. If a price changed meanwhile, the customer sees the new total before ordering.
+- **Payment:** Cash on Delivery, or KHQR with a countdown (demo only).
+- **Table reservations** and order history with cancelling.
 
 ### Staff
-- Dashboard with sales, orders, low-stock alerts and live order queues
-- POS terminal with cash, card and KHQR (demo) payment and receipt printing
-- Handle orders and table reservations
-- Read customer contacts and reviews
-- View payments
+- **Dashboard:** sales, orders, low stock and a "needs your attention" list.
+- **POS terminal:** dine-in or takeaway, table, discount, cash, card or KHQR (demo), and a printed receipt.
+- **Orders:** move each order from pending to cooking to served.
+- Reservations, payments, customer messages and reviews.
 
-### Admin
-Everything Staff can do, plus:
-- Manage products, categories, delivery and tables
-- Manage staff and customers
-- Reports, scheduled backups, trash and site settings
+### Admins
+Everything staff can do, plus:
+- Products, categories and tables, with a trash to restore from.
+- **Delivery:** assign riders and follow each delivery.
+- Staff and customer accounts, reports, backups and shop settings.
+
+---
 
 ## Screenshots
 
-| Menu | Admin dashboard | POS |
-| --- | --- | --- |
-| ![Menu](docs/screenshots/menu.jpg) | ![Dashboard](docs/screenshots/dashboard.jpg) | ![POS](docs/screenshots/pos.jpg) |
+### Storefront
+
+| Categories | Menu |
+|---|---|
+| ![Categories](docs/screenshots/categories.jpg) | ![Menu](docs/screenshots/menu.jpg) |
+
+![Checkout](docs/screenshots/checkout.jpg)
+
+### Admin panel
+
+| Dashboard | POS |
+|---|---|
+| ![Admin dashboard](docs/screenshots/admin-dashboard.jpg) | ![POS terminal](docs/screenshots/admin-pos.jpg) |
+| **Orders** | **Reports** |
+| ![Order management](docs/screenshots/admin-orders.jpg) | ![Reports](docs/screenshots/admin-reports.jpg) |
+
+---
+
+## Demo accounts
+
+| Role | Email | Password |
+|---|---|---|
+| Admin | `demo-admin@example.com` | `DemoAdmin@2026` |
+| Staff | `demo-staff@example.com` | `DemoStaff@2026` |
+| Customer | `demo-user@example.com` | `DemoUser@2026` |
+
+They are shared, so they can't delete or export the shop's data, or change accounts and settings.
+
+---
 
 ## Tech stack
 
-| Layer      | Technology                                   |
-| ---------- | -------------------------------------------- |
-| Frontend   | React, Vite, Tailwind CSS, React Router      |
-| Data       | Axios, custom hooks, react-i18next           |
-| Payments   | KHQR (Bakong), demo mode only                |
-| Backend    | Laravel (PHP)                                |
-| Database   | Neon (PostgreSQL)                            |
-| Deployment | Vercel (frontend), Docker on Render (backend) |
+| Area | Tools |
+|---|---|
+| UI | React 19, Tailwind CSS 4, React Icons, Lucide |
+| Build | Vite 7 |
+| Routing | React Router 7 with guards for each role |
+| Data | TanStack Query, Axios |
+| Language | i18next (Khmer and English) |
+| Charts and export | Recharts, SheetJS (Excel) |
+| Payments | KHQR (Bakong) with ts-khqr and qrcode.react |
+| Live updates | Laravel Echo and Reverb (optional; without it the pages refresh by themselves) |
+
+---
+
+## Project structure
+
+```
+src/
+├── api/          # Axios client, waking the free server
+├── components/   # common UI, layout, route guards, payment
+├── config/       # demo accounts, KHQR settings
+├── context/      # signed-in user, shop settings
+├── hooks/        # useProducts, useOrder, useReservation …
+├── locales/      # Khmer and English texts
+├── pages/        # user, auth and admin pages
+├── service/      # one file per API resource
+└── utils/        # prices, dates, images, errors
+docs/screenshots/ # images used in this README
+```
+
+---
 
 ## Getting started
+
+Requires Node.js 20+.
 
 ```bash
 git clone https://github.com/Chana758/Food_Shop_API.git
@@ -76,18 +137,37 @@ npm install
 npm run dev                  # http://localhost:5173
 ```
 
-By default the app uses the hosted backend. To use your own, start the [Laravel API](https://github.com/Chana758/Food_Shop_Backend) on port 8000, then:
+The app uses the hosted demo API by default. To use your own, start the [Laravel API](https://github.com/Chana758/Food_Shop_Backend) on port 8000, then:
 
 ```bash
 cp .env.example .env.local   # restart npm run dev after this
 ```
 
+| Variable | What it is for |
+|---|---|
+| `VITE_BACKEND_URL` | The API's address, without `/api` |
+| `VITE_DEMO` | `true` shows the demo login buttons |
+| `VITE_REVERB_*` | Optional: live updates |
+| `VITE_BAKONG_ACCOUNT_ID` | Optional: your Bakong account for KHQR |
+
 | Command | What it does |
-| --- | --- |
-| `npm run dev` | development server |
-| `npm run build` | production build in `dist/` |
-| `npm run lint` | ESLint |
+|---|---|
+| `npm run dev` | Start the dev server |
+| `npm run build` | Build for production into `dist/` |
+| `npm run preview` | Preview the production build |
+| `npm run lint` | Run ESLint |
+
+---
+
+## Deployment
+
+Vercel builds and publishes the site on every push to `main`. The API runs in Docker on Render with a Neon PostgreSQL database; its setup is in the [backend README](https://github.com/Chana758/Food_Shop_Backend#deployment).
+
+---
 
 ## Author
 
-**Chana** · [GitHub](https://github.com/Chana758)
+**Sam Channa** — ITE student at the Royal University of Phnom Penh
+
+- GitHub: [@Chana758](https://github.com/Chana758)
+- Email: csam26176@gmail.com
