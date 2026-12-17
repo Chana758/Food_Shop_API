@@ -14,12 +14,7 @@ const getEcho = () => {
 
     const key = import.meta.env.VITE_REVERB_APP_KEY;
     if (!key) {
-        console.error(
-            '[Echo] VITE_REVERB_APP_KEY is missing. Check your .env file ' +
-            'and restart `npm run dev`. Real-time updates are disabled; ' +
-            'the 15s polling fallback will still work.'
-        );
-        return null;
+        return null; // no Reverb server (the free demo): pages poll instead
     }
 
     echoInstance = new Echo({
@@ -67,8 +62,6 @@ const useEcho = (orderId, { onPaid, onRejected, onAnyChange } = {}) => {
         const channel = echo.channel('orders');
 
         const handleStatusChanged = (event) => {
-            console.log('[Echo] order.status.changed received:', event);
-
             if (onAnyChange) onAnyChange(event);
             if (!orderId) return;
             if (Number(event.order?.id) !== Number(orderId)) return;
@@ -78,8 +71,6 @@ const useEcho = (orderId, { onPaid, onRejected, onAnyChange } = {}) => {
             if (status === 'cancelled') onRejected?.(event.order);
         };
         const handleOrderPaid = (event) => {
-            console.log('[Echo] order.paid received:', event);
-
             if (onAnyChange) onAnyChange(event);
 
             if (!orderId) return;

@@ -173,7 +173,7 @@ const AdminSidebar = ({ collapsed }) => {
           return (
             <div key={section.label} className="mb-5 last:mb-1">
               {!collapsed && (
-                <p className="px-3 mb-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-[#65757A]">
+                <p className="px-3 mb-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-[var(--sidebar-fg-muted)]">
                   {t(`admin.section.${SECTION_KEY[section.label]}`)}
                 </p>
               )}
@@ -190,14 +190,14 @@ const AdminSidebar = ({ collapsed }) => {
                         ${collapsed ? 'px-0 justify-center' : 'px-2'}
                         ${isActive
                           ? 'bg-[#28383D] text-[#F0CE83]'
-                          : 'text-[#9AA5A3] hover:text-[#FBF9F5] hover:bg-[#243338]'}`}
+                          : 'text-[var(--sidebar-fg)] hover:text-[#FBF9F5] hover:bg-[#243338]'}`}
                     >
                       {isActive && !collapsed && (
                         <span className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-4 rounded-r bg-[#D99A3D]" />
                       )}
                       <span
                         className={`w-8 h-8 flex items-center justify-center text-[17px] flex-shrink-0 transition-all duration-150
-                          ${isActive ? 'text-[#D99A3D]' : `${tone.ic} group-hover:brightness-125`}`}
+                          ${isActive ? 'text-[#D99A3D]' : `${tone.ic} sidebar-icon group-hover:brightness-125`}`}
                       >
                         {item.icon}
                       </span>
@@ -220,7 +220,7 @@ const AdminSidebar = ({ collapsed }) => {
         <button
           onClick={handleLogout}
           title={collapsed ? t('nav.logout') : undefined}
-          className={`flex items-center w-full rounded-lg text-[#9AA5A3]
+          className={`flex items-center w-full rounded-lg text-[var(--sidebar-fg)]
             hover:bg-[#3A2422] hover:text-[#E39187] transition-colors group
             ${collapsed ? 'justify-center py-2.5 px-0' : 'gap-3 px-3 py-2.5'}`}
         >

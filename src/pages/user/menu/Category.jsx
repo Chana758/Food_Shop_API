@@ -3,19 +3,13 @@ import React, { useEffect } from 'react';
 import AOS from 'aos';
 import 'aos/dist/aos.css';
 import { Link } from 'react-router-dom';
+import { FALLBACK_IMG, getImageUrl } from '../../../utils/imageUrl';
 import { useTranslation } from 'react-i18next';
 import { FaChevronRight } from 'react-icons/fa';
 import { useCategories } from '../../../hooks/useCategories';
 import ErrorState from '../../../components/common/ErrorState';
 
-const FALLBACK_IMG = 'https://placehold.co/400x300?text=Khmer+Fresh';
 
-
-const localCategoryImg = (image) => {
-  if (!image) return FALLBACK_IMG;
-  if (image.startsWith('http')) return image;
-  return `/${image.replace(/^\/+/, '').replace(/^storage\//, '')}`;
-};
 
 const Category = () => {
   const { t } = useTranslation();
@@ -83,7 +77,7 @@ const Category = () => {
               {/* Category Image */}
               <div className="overflow-hidden w-full aspect-[4/3] mb-6 relative bg-gray-100">
                 <img
-                  src={localCategoryImg(category.image)}
+                  src={getImageUrl(category.image)}
                   alt={category.name}
                   className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                   onError={e => {

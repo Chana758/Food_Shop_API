@@ -17,7 +17,7 @@ import { hasDiscount, getFinalPrice, getDiscountPercent, getDiscountExpiryLabel,
 import { ENABLE_TEST_PAYMENT } from '../../config/khqrConfig';
 import POSKhqrModal from '../../components/payment/POSKhqrModal';
 import { useSettings } from '../../context/SettingsContext';
-import { getPublicImageUrl } from '../../utils/imageUrl';
+import { getImageUrl } from '../../utils/imageUrl';
 import tableService from '../../service/tableService';
 import i18n from '../../i18n';
 import { useTranslation } from 'react-i18next';
@@ -28,9 +28,8 @@ const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => (
 ));
 
 // HELPERS
-// Images are served from the frontend's public/ folder (no more 127.0.0.1).
 // Returns null when there is no image so the UI can show a category icon instead.
-const getImageUrl = (image) => (image ? getPublicImageUrl(image) : null);
+const productImage = (image) => (image ? getImageUrl(image) : null);
 
 const CategoryIcon = ({ category, size = 18, className = '' }) => {
   const props = { size, className };
@@ -209,7 +208,7 @@ const ManagementSaler = () => {
       try {
         const [catRes, prodRes, tableList] = await Promise.all([
           categoryService.getAll({ per_page: 100 }),
-          productService.getAll({ per_page: 100 }),
+          productService.getAll({ per_page: 1000 }),
           tableService.getAll().catch(() => []),
         ]);
         if (!isMounted) return;
@@ -464,7 +463,7 @@ const ManagementSaler = () => {
                 const finalPrice = getFinalPrice(product.price, product.discount_price, product.discount_expires_at);
                 const discPct    = getDiscountPercent(product.price, product.discount_price, product.discount_expires_at);
                 const expiry     = discounted ? getDiscountExpiryLabel(product.discount_expires_at) : null;
-                const imageUrl   = getImageUrl(product.image);
+                const imageUrl   = productImage(product.image);
 
                 return (
                   <button
@@ -600,7 +599,7 @@ const ManagementSaler = () => {
                   {cart.map(item => {
                     const fp   = getFinalPrice(item.price, item.discount_price, item.discount_expires_at);
                     const disc = hasDiscount(item.price, item.discount_price, item.discount_expires_at);
-                    const imageUrl = getImageUrl(item.image);
+                    const imageUrl = productImage(item.image);
                     return (
                       <div key={item.id} className="bg-slate-50/80 border border-slate-200/90 rounded-xl p-3 flex items-center gap-3 shadow-sm hover:border-slate-300 transition-all">
                         <div className="w-12 h-12 rounded-lg bg-slate-100 overflow-hidden flex items-center justify-center flex-shrink-0 border border-slate-200">

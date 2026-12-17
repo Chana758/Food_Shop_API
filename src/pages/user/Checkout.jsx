@@ -8,27 +8,16 @@ import { MdOutlineReceiptLong } from 'react-icons/md';
 import { QRCodeSVG } from 'qrcode.react';
 import axiosInstance from '../../api/axios';
 import { generateDynamicKHQR } from '../../utils/khqr';
-import { MERCHANT_NAME } from '../../config/khqrConfig';
+import { MERCHANT_NAME, IS_DEMO_KHQR } from '../../config/khqrConfig';
+import { productService } from '../../service/productService';
+import { getFinalPrice } from '../../utils/priceUtils';
+import { FALLBACK_IMG, getImageUrl } from '../../utils/imageUrl';
 import BankBadges from '../../components/payment/BankBadges';
 import usePricing from '../../hooks/usePricing';
 import { useTranslation } from 'react-i18next';
 
 const POLL_INTERVAL_MS    = 4000; // poll every 4s
 const KHQR_EXPIRY_SECONDS = 180;  // QR lifetime
-
-// FIX: base URL from env instead of hardcoded 127.0.0.1
-const API_BASE = (
-  import.meta.env.VITE_API_BASE_URL || 'https://food-shop-backend-xivl.onrender.com'
-).replace(/\/$/, '');
-
-const FALLBACK_IMG = 'https://placehold.co/400x300?text=Khmer+Fresh';
-
-// FIX: build a working image URL in production
-const getImageUrl = (p) => {
-  if (!p) return FALLBACK_IMG;                               // no image
-  if (p.startsWith('http')) return p;                        // full URL
-  return `${API_BASE}/storage/${p.replace(/^\/?storage\//, '')}`; // storage path
-};
 
 const Checkout = () => {
   const { t } = useTranslation();
@@ -180,15 +169,15 @@ const Checkout = () => {
       state: {
         order: {
           id: order.id, items: cartItems, customerInfo: formData,
-          subtotal, delivery, total, date: new Date().toISOString(),
+          subtotal, delivery, total: Number(order.total_amount ?? total), date: new Date().toISOString(),
         },
       },
     });
   };
 
   // Show error modal
-  const showError = (msg) => {
-    setOrderError(msg);
+  const showError = (msg, title = t('checkout.orderFailed')) => {
+    setOrderError({ msg, title });
     setShowErrorModal(true);
   };
 
@@ -261,9 +250,44 @@ const Checkout = () => {
     return Object.keys(e).length === 0;
   };
 
+  // The cart keeps the price from when the item was added. Ask the server for today's price,
+  // so the customer (and the KHQR amount) never differs from the order.
+  const refreshCart = async () => {
+    const fresh = await Promise.all(cartItems.map(async (item) => {
+      try {
+        const { data: p } = await productService.getById(item.id);
+        return { ...item, name: p.name, image: p.image, stock: p.stock_quantity, price: getFinalPrice(p.price, p.discount_price, p.discount_expires_at) };
+      } catch (err) {
+        if (err.response?.status === 404) return { ...item, stock: 0 }; // no longer sold
+        throw err;
+      }
+    }));
+
+    const missing = fresh.find(i => i.stock < i.quantity);
+    if (missing) { showError(t('checkout.outOfStock', { name: missing.name })); return false; }
+
+    const changed = fresh.some((item, n) => Number(item.price) !== Number(cartItems[n].price));
+    setCartItems(fresh);
+    if (changed) {
+      const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+      localStorage.setItem('cart', JSON.stringify(cart.map(c => ({ ...c, price: fresh.find(f => f.id === c.id && f.type === c.type)?.price ?? c.price }))));
+      showError(t('checkout.priceChanged'), t('checkout.priceChangedTitle'));
+    }
+    return !changed; // a new total: let the customer look at it first
+  };
+
   // Place order: KHQR opens the modal, cash submits directly
-  const handlePlaceOrder = () => {
-    if (!validateForm()) return;
+  const handlePlaceOrder = async () => {
+    if (isSubmitting || !validateForm()) return;
+    setIsSubmitting(true);
+    try {
+      if (!(await refreshCart())) return;
+    } catch {
+      showError(t('error.network'));
+      return;
+    } finally {
+      setIsSubmitting(false);
+    }
     if (formData.paymentMethod === 'khqr') {
       openPaymentModal();
     } else {
@@ -384,7 +408,6 @@ const Checkout = () => {
                   </div>
                 </label>
 
-                {/* FIX: value is now "khqr" to match the label */}
                 <label className={`cursor-pointer p-6 border-2 flex items-center gap-4 transition-all
                   ${formData.paymentMethod === 'khqr' ? 'border-[#F58220] bg-orange-50/30' : 'border-gray-100'}`}>
                   <input type="radio" name="paymentMethod" value="khqr"
@@ -463,10 +486,10 @@ const Checkout = () => {
               <FaExclamationTriangle className="text-red-400" size={28} />
             </div>
             <h3 className="text-sm font-black text-[#1c2e35] uppercase tracking-tight mb-2">
-              {t('checkout.orderFailed')}
+              {orderError.title}
             </h3>
             <p className="text-[11px] font-bold text-gray-400 uppercase tracking-wide leading-relaxed mb-8">
-              {orderError}
+              {orderError.msg}
             </p>
             <button
               onClick={() => setShowErrorModal(false)}
@@ -556,6 +579,11 @@ const Checkout = () => {
                         <p className="text-[8px] font-bold text-gray-300 uppercase mt-1">
                           {t('checkout.autoDetected')}
                         </p>
+                        {IS_DEMO_KHQR && (
+                          <p className="mt-4 px-3 py-2 rounded-lg bg-orange-50 text-[#B45309] text-[11px] font-bold leading-relaxed">
+                            {t('checkout.khqrDemo')}
+                          </p>
+                        )}
                       </>
                     )}
                   </div>

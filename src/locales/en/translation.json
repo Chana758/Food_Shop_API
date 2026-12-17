@@ -232,7 +232,10 @@
     "newQr": "Generate New QR",
     "waitingPayment": "Waiting for your payment...",
     "autoDetected": "Auto-detected within seconds",
-    "poweredBy": "Powered by KHQR — Cambodia's Unified QR Standard"
+    "poweredBy": "Powered by KHQR — Cambodia's Unified QR Standard",
+    "priceChangedTitle": "Price Updated",
+    "priceChanged": "A price changed since you added the item. Please check the new total, then place the order again.",
+    "khqrDemo": "Demo: this QR cannot be paid. Please choose Cash on Delivery to finish the order."
   },
   "orderSuccess": {
     "title": "Order Placed Successfully!",
@@ -314,11 +317,9 @@
     "signInA": "Sign",
     "signInB": "In",
     "signInSubtitle": "Enter your credentials to access your account",
-    "forgot": "Forgot?",
     "signingIn": "Signing in...",
     "signInNow": "Sign In Now",
     "registerFree": "Register Free",
-    "demoLabel": "Demo account",
     "loginFailed": "Could not sign in right now. Please try again.",
     "checkFields": "Please check the highlighted fields.",
     "passwordMin": "Password must be at least 8 characters.",
@@ -334,7 +335,9 @@
     "creatingAccount": "Creating account...",
     "createAccountBtn": "Create Account",
     "signInLink": "Sign In",
-    "registered": "Account created! Please sign in."
+    "registered": "Account created! Please sign in.",
+    "blocked": "Your account has been blocked by the administrator.",
+    "tooMany": "Too many attempts. Please wait a minute and try again."
   },
   "common": {
     "loading": "Loading...",
@@ -456,7 +459,8 @@
     "loginRequired": "You must be logged in to reserve a table.",
     "directLine": "Direct Line",
     "location": "Location",
-    "serviceHours": "Service Hours"
+    "serviceHours": "Service Hours",
+    "errPast": "Please choose a time in the future."
   },
   "about": {
     "title": "About KHMER-FRESH",
@@ -516,7 +520,9 @@
     "ready": "The server is ready. Thank you for waiting!",
     "downTitle": "The server is not responding",
     "downHint": "Please check your internet connection, then try again.",
-    "retry": "Retry"
+    "retry": "Retry",
+    "dbDownTitle": "The database is not available",
+    "dbDownHint": "The server is awake, but the free database is paused. Please try again later."
   },
   "banner": {
     "imageAlt": "Khmer food on a plate",
@@ -1057,7 +1063,8 @@
       "details": "Order Details",
       "specialNote": "Order Special Note",
       "deleteQ": "Are you sure you want to delete order",
-      "confirmDelete": "Confirm Delete"
+      "confirmDelete": "Confirm Delete",
+      "deleteHint": "Stock is restored automatically. This action cannot be undone."
     },
     "customers": {
       "loadFailed": "Failed to load customers",
@@ -1421,5 +1428,12 @@
     "title": "Scan KHQR to Pay",
     "expiresIn": "This QR code expires in",
     "expired": "QR Code Expired"
+  },
+  "demo": {
+    "tryAs": "Demo: fake data, no real payments. Sign in as:",
+    "customer": "Customer",
+    "staff": "Staff",
+    "admin": "Admin",
+    "blocked": "Demo account: this action is switched off so the demo data stays safe."
   }
 }

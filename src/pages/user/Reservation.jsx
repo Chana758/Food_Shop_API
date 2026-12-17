@@ -9,6 +9,7 @@ import { useReservation } from "../../hooks/useReservation";
 import { useAuth } from "../../context/AuthContext";
 import { useNavigate } from "react-router-dom";
 import api from "../../api/axios";
+import { toDateInput } from "../../utils/dateUtils";
 
 const Reservation = () => {
   const { t, i18n } = useTranslation();
@@ -31,7 +32,6 @@ const Reservation = () => {
   useEffect(() => {
     api.get('/tables')
       .then(res => {
-        console.log('API /tables raw response:', res); // TEMP DEBUG — remove after fixing
         const payload = res.data;
         const list = Array.isArray(payload)
           ? payload
@@ -40,13 +40,9 @@ const Reservation = () => {
             : Array.isArray(payload?.tables)
               ? payload.tables
               : [];
-        console.log('Parsed tables list:', list); // TEMP DEBUG — remove after fixing
         setTables(list);
       })
-      .catch(err => {
-        console.error('Failed to load /tables:', err); // TEMP DEBUG — remove after fixing
-        setTables([]);
-      });
+      .catch(() => setTables([]));
   }, []);
 
   useEffect(() => {
@@ -98,10 +94,12 @@ const Reservation = () => {
     } catch (err) {
       // The API answers in English; show the common cases in the current language
       const apiMessage = err?.response?.data?.message || '';
-      setToast({
-        type: 'error',
-        message: apiMessage.includes('already booked') ? t('reservation.errBooked') : t('reservation.errFailed'),
-      });
+      const seats = apiMessage.match(/seats up to (\d+)/);
+      const message = apiMessage.includes('already booked') ? t('reservation.errBooked')
+        : seats ? t('reservation.seatsUpTo', { count: Number(seats[1]) })
+        : apiMessage.includes('after now') ? t('reservation.errPast')
+        : t('reservation.errFailed');
+      setToast({ type: 'error', message });
     } finally {
       setLoading(false);
     }
@@ -176,7 +174,7 @@ const Reservation = () => {
                 name="date"
                 value={form.date}
                 onChange={handleChange}
-                min={new Date().toISOString().split('T')[0]}
+                min={toDateInput()}
                 className="w-full bg-transparent border-b-2 border-gray-100 py-3 focus:border-[#2D4A22] outline-none transition-all font-medium text-gray-800"
               />
               <p className="text-[10px] text-gray-400 font-medium">
@@ -262,7 +260,7 @@ const Reservation = () => {
         {/* ── Footer Info ── */}
         <div className="mt-16 grid md:grid-cols-3 gap-8 border-t border-gray-100 pt-10">
           {[
-            { label: t('reservation.directLine'),   value: '+855 972325094' },
+            { label: t('reservation.directLine'),   value: '+855 12 345 678' },
             { label: t('reservation.location'),     value: t('footer.addressLine2') },
             { label: t('reservation.serviceHours'), value: '07:00 AM - 10:00 PM' },
           ].map(item => (

@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { reviewService } from '../service/reviewService';
+import { authService } from '../service/authService';
 
 // ======================================
 // Public — reviews តាម product
@@ -14,7 +15,7 @@ export const useProductReviews = (productId) => {
     setLoading(true);
     setError(null);
     try {
-      const res = await reviewService.getByProduct(productId);
+      const res = await reviewService.getByProduct(productId, { per_page: 100 });
       // ✅ FIXED — controller returns { status, data: <laravel paginator> }.
       // There is no separate "stats" object from the backend; we compute
       // rating stats client-side from the returned page below.
@@ -63,9 +64,10 @@ export const useReview = () => {
   const [error, setError]         = useState(null);
 
   const fetchMyReviews = useCallback(async () => {
+    if (!authService.isLoggedIn()) return; // guests have no reviews
     setLoading(true);
     try {
-      const res = await reviewService.getMyReviews();
+      const res = await reviewService.getMyReviews({ per_page: 100 });
       // ✅ FIXED — unwrap { status, data: <paginator> } → paginator.data (array)
       const paginator = res?.data?.data ?? null;
       setMyReviews(Array.isArray(paginator?.data) ? paginator.data : []);
@@ -123,7 +125,7 @@ export const useAdminReview = () => {
     setLoading(true);
     setError(null);
     try {
-      const res = await reviewService.getAll(params);
+      const res = await reviewService.getAll({ per_page: 1000, ...params });
       // res.data.data was the paginator object itself, not an
       // array. The actual rows are one level deeper, at .data.data.data
       const paginator = res?.data?.data ?? null;

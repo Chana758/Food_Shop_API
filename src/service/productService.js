@@ -3,9 +3,9 @@ import api from '../api/axios';
 
 export const productService = {
     // add params: page, per_page, search
-    getAll: async ({ page = 1, per_page = 15, search = '', category_slug = '' } = {}) => {
+    getAll: async ({ page = 1, per_page = 15, search = '', category_slug = '', include_inactive } = {}) => {
         const response = await api.get('/products', {
-            params: { page, per_page, search, category_slug }
+            params: { page, per_page, search, category_slug, include_inactive }
         });
         return response.data;
     },

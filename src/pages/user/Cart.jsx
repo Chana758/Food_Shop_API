@@ -3,10 +3,9 @@ import { Link, useNavigate } from 'react-router-dom';
 import { FaShoppingCart, FaTrash, FaMinus, FaPlus, FaArrowLeft, FaTag } from 'react-icons/fa';
 import { MdDeliveryDining, MdOutlineReceiptLong, MdCheckCircle } from 'react-icons/md';
 import usePricing from '../../hooks/usePricing';
-import { getImageUrl } from '../../utils/imageUrl';
+import { FALLBACK_IMG, getImageUrl } from '../../utils/imageUrl';
 import { useTranslation } from 'react-i18next';
 
-const FALLBACK_IMG = 'https://placehold.co/400x300?text=Khmer+Fresh';
 
 const isLoggedIn = () =>
   !!(localStorage.getItem('currentUser') || sessionStorage.getItem('currentUser'));

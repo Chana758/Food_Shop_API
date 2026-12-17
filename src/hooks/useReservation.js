@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { reservationService } from '../service/reservationService';
+import { authService } from '../service/authService';
 
 // Helper: safely extract an array from an API response, regardless of
 // whether the backend returns a plain array, a Laravel paginate() object
@@ -20,6 +21,7 @@ export const useReservation = () => {
   const [error,   setError]             = useState(null);
 
   const fetchMyReservations = useCallback(async () => {
+    if (!authService.isLoggedIn()) return; // guests can open the page before they log in
     setLoading(true);
     setError(null);
     try {
@@ -73,7 +75,7 @@ export const useAdminReservation = () => {
     setError(null);
     try {
       const [listRes, statsRes] = await Promise.all([
-        reservationService.getAll(params),
+        reservationService.getAll({ per_page: 1000, ...params }),
         reservationService.getStats(),
       ]);
       setReservations(extractList(listRes.data));

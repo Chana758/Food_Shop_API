@@ -1,35 +1,40 @@
 // src/utils/imageUrl.js
+import { API_URL } from '../api/serverWake';
 
-const API_BASE =
-  import.meta.env.VITE_API_BASE_URL || "https://food-shop-backend-xivl.onrender.com";
+const STORAGE_URL = `${(import.meta.env.VITE_API_BASE_URL || API_URL.replace(/\/api\/?$/, '')).replace(/\/$/, '')}/storage`;
 
-const DEFAULT_FALLBACK = "https://placehold.co/400x300?text=Khmer+Fresh";
+export const FALLBACK_IMG = 'https://placehold.co/400x300?text=Khmer+Fresh';
 
-// Normalize a path: "public/products/a.jpg" -> "products/a.jpg"
+// "public/products/a.jpg" or "/storage/products/a.jpg" -> "products/a.jpg"
 const cleanPath = (image) =>
-  image.replace(/^\/+/, "").replace(/^public\//, "");
+  image.replace(/^\/+/, '').replace(/^(public|storage)\//, '');
+
+/** File uploaded to the backend (payment receipts, delivery photos). */
+export const getStorageUrl = (path) =>
+  /^(https?:|blob:|data:)/.test(path) ? path : `${STORAGE_URL}/${cleanPath(path)}`;
 
 /**
- * Image served by the backend (Render / local Laravel).
- * image: "products/xxx.jpg" -> "https://.../storage/products/xxx.jpg"
+ * Product and category images: "products/a.jpg" -> "/products/a.jpg".
+ * The frontend's public/ folder comes first, because the free backend loses
+ * its uploaded files when it restarts. A new upload is only on the backend;
+ * installImageFallback() loads it from there.
  */
-export const getImageUrl = (image, fallback = DEFAULT_FALLBACK) => {
+export const getImageUrl = (image, fallback = FALLBACK_IMG) => {
   if (!image) return fallback;
-  if (image.startsWith("http")) return image;
-
-  const path = cleanPath(image);
-  return path.startsWith("storage/")
-    ? `${API_BASE}/${path}`
-    : `${API_BASE}/storage/${path}`;
+  if (/^(https?:|blob:|data:)/.test(image)) return image;
+  return `/${cleanPath(image)}`;
 };
 
-/**
- * Image served from the frontend's public/ folder (Vercel never deletes these files).
- * image: "products/xxx.jpg" -> "/products/xxx.jpg"
- */
-export const getPublicImageUrl = (image, fallback = DEFAULT_FALLBACK) => {
-  if (!image) return fallback;
-  if (image.startsWith("http")) return image;
+/** Try the backend once before an <img> shows its own onError fallback. */
+export const installImageFallback = () => {
+  window.addEventListener('error', (event) => {
+    const img = event.target;
+    if (!(img instanceof HTMLImageElement)) return;
 
-  return `/${cleanPath(image).replace(/^storage\//, "")}`;
+    const { origin, pathname } = new URL(img.src, window.location.href);
+    if (origin !== window.location.origin || !/^\/(products|categories)\//.test(pathname)) return;
+
+    event.stopImmediatePropagation();
+    img.src = `${STORAGE_URL}${pathname}`;
+  }, true);
 };

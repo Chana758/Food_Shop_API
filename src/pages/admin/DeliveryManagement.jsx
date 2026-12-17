@@ -7,6 +7,7 @@ import {
   LuCamera, LuImage, LuX as LuClose
 } from 'react-icons/lu';
 import axiosInstance from '../../api/axios';
+import { getStorageUrl } from '../../utils/imageUrl';
 import { useTranslation } from 'react-i18next';
 
 const PAGE_SIZE = 8;
@@ -16,8 +17,6 @@ const CARD = "bg-white rounded-2xl border border-[#E8E3D8] shadow-[0_1px_3px_rgb
 const PAGE_BG = "var(--page-bg)";
 
 // fall back to the live backend (was 127.0.0.1, so delivery photos were broken on Vercel)
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'https://food-shop-backend-xivl.onrender.com';
-const STORAGE_BASE = `${API_BASE_URL.replace(/\/$/, '')}/storage/`;
 
 const DELIVERY_STATUSES = [
   { value: 'unassigned', label: 'Unassigned', color: 'bg-[#F1EFE9] text-[#6B6259] border-[#E3DFD3]', icon: <LuClock size={13} /> },
@@ -105,7 +104,7 @@ const DeliveryManagement = () => {
     try {
       const [ordersRes, ridersRes] = await Promise.all([
         axiosInstance.get('/admin/orders', {
-          params: { order_type: 'delivery', per_page: 50 },
+          params: { order_type: 'delivery', per_page: 1000 },
         }),
         axiosInstance.get('/admin/riders'),
       ]);
@@ -180,7 +179,7 @@ const DeliveryManagement = () => {
 
     const alreadyHasProof = Boolean(statusModal.order.delivery_proof);
     if (selectedStatus === 'delivered' && !proofFile && !alreadyHasProof) {
-      setProofError('A delivery photo is required before marking as delivered.');
+      setProofError(t('admin.delivery.photoRequired'));
       return;
     }
 
@@ -446,7 +445,7 @@ const DeliveryManagement = () => {
                         {/* proof thumbnail link when delivered with proof on file */}
                         {order.delivery_status === 'delivered' && order.delivery_proof && (
                           <a
-                            href={`${STORAGE_BASE}${order.delivery_proof}`}
+                            href={getStorageUrl(order.delivery_proof)}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="flex items-center gap-1 text-[9px] font-black text-[#3B6E91] uppercase mt-1 hover:underline"

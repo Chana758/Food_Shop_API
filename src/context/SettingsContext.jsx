@@ -24,7 +24,7 @@ const DEFAULT_SETTINGS = {
   dark_mode: false,
   compact_mode: false,
   accent_color: '#10b981',
-  theme_target: 'sidebar',
+  theme_target: 'page',
   two_fa: false,
   auto_logout: true,
   logout_time: '30',
@@ -105,6 +105,8 @@ export const SettingsProvider = ({ children }) => {
 
     if (target === 'sidebar') {
       root.style.setProperty('--sidebar-bg', accent);
+      root.style.setProperty('--sidebar-fg', '#ffffff');
+      root.style.setProperty('--sidebar-fg-muted', 'rgba(255,255,255,0.8)');
       root.style.setProperty('--header-bg', accent);
       root.style.setProperty('--header-accent', accent);
       root.style.setProperty('--header-fg', '#ffffff');
@@ -113,6 +115,8 @@ export const SettingsProvider = ({ children }) => {
       root.style.setProperty('--page-accent', accent);
     } else {
       root.style.setProperty('--sidebar-bg', fixedSidebarBg);
+      root.style.setProperty('--sidebar-fg', '#9AA5A3');
+      root.style.setProperty('--sidebar-fg-muted', '#849499');
       root.style.setProperty('--header-bg', fixedHeaderBg);
       root.style.setProperty('--header-accent', fixedSidebarBg);
       root.style.setProperty('--header-fg', isDark ? '#FBF9F5' : '#1e292b');

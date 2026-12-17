@@ -13,15 +13,15 @@ const useOrder = () => {
 
   const isFetchingRef = useRef(false);
 
+  // The page filters, searches and pages in the browser, so it needs every order
   const fetchOrders = useCallback(async (params = {}) => {
     if (isFetchingRef.current) return;
     isFetchingRef.current = true;
 
     try {
-      setLoading(true);
       setError(null);
 
-      const res = await orderService.getAll(params);
+      const res = await orderService.getAll({ per_page: 1000, ...params });
 
       if (Array.isArray(res)) {
         setOrders(res);

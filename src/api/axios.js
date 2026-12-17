@@ -32,9 +32,9 @@ const shouldRetry = (error) => {
     return (isNetworkOrTimeout || isServerError) && (config.__retryCount || 0) < MAX_RETRIES;
 };
 
-// Requests to these endpoints answer 401 for a wrong password;
+// Requests to these endpoints answer 401 for a wrong password or an old token;
 // that must not log the user out or reload the page.
-const AUTH_ENDPOINTS = ['/login', '/register'];
+const AUTH_ENDPOINTS = ['/login', '/register', '/logout'];
 const isAuthRequest = (config) =>
     AUTH_ENDPOINTS.some((path) => (config?.url || '').endsWith(path));
 
@@ -59,7 +59,7 @@ axiosInstance.interceptors.request.use(
         const token = sessionStorage.getItem('access_token');
 
         // Add Bearer token
-        if (token) {
+        if (token && !config.headers.Authorization) {
             config.headers.Authorization = `Bearer ${token}`;
         }
 
@@ -83,6 +83,9 @@ axiosInstance.interceptors.response.use(
     },
     async (error) => {
 
+        // Awake, but without a database: retrying doesn't help
+        if (error.response?.status >= 500) wakeServer({ force: true });
+
         // Silent retry for temporary failures
         if (shouldRetry(error)) {
             error.config.__retryCount = (error.config.__retryCount || 0) + 1;
@@ -92,14 +95,14 @@ axiosInstance.interceptors.response.use(
             return axiosInstance(error.config);
         }
 
-        if (error.response) markServerAwake();
+        if (error.response && error.response.status < 500) markServerAwake();
 
         // Handle 403
         if (error.response?.status === 403) {
             const message = error.response.data?.message || 'Access Forbidden';
 
             // Blocked account
-            if (message.toLowerCase().includes('blocked')) {
+            if (message.toLowerCase().includes('blocked') && !isAuthRequest(error.config)) {
                 const isKhmer = (localStorage.getItem('language') || 'en') === 'kh';
                 alert(isKhmer
                     ? 'គណនីរបស់អ្នកត្រូវបានបិទដោយអ្នកគ្រប់គ្រង។'
@@ -107,6 +110,9 @@ axiosInstance.interceptors.response.use(
 
                 clearSession();
                 goToLogin();
+            } else if (error.response.data?.code === 'demo_account') {
+                // Demo admins can look at everything but not delete or export
+                window.dispatchEvent(new Event('demoBlocked'));
             } else {
                 console.warn('Unauthorized access to this resource:', message);
             }

@@ -30,7 +30,7 @@ import Login    from './pages/auth/Login';
 import Register from './pages/auth/Register';
 
 // ── Admin Guard
-import AdminRoute from './components/guards/AdminRoute';
+import AdminRoute, { AdminOnly } from './components/guards/AdminRoute';
 
 // ── Settings Context
 import { SettingsProvider } from './context/SettingsContext';
@@ -63,6 +63,7 @@ import Category          from './pages/user/menu/Category';
 
 // ── Server wake-up notice (Render free plan sleeps when idle)
 import ServerWakeBanner from './components/common/ServerWakeBanner';
+import DemoNotice from './components/common/DemoNotice';
 
 // Scroll to top on every route change
 const ScrollToTop = () => {
@@ -125,21 +126,23 @@ const RoutesWithBoundary = () => {
           <Route path="pos"        element={<ManagementSaler />} />
           <Route path="orders"     element={<ManageOrders />} />
           <Route path="payments"   element={<PaymentManagement />} />
-          <Route path="delivery"   element={<DeliveryManagement />} />
           <Route path="reservations" element={<ReservationManagement />} />
           <Route path="contacts"   element={<ContactManagement />} />
           <Route path="reviews"    element={<ReviewManagement />} />
 
           {/* Admin-only */}
-          <Route path="staff"      element={<StaffManagement />} />
-          <Route path="customers"  element={<CustomersManagement />} />
-          <Route path="products"   element={<ManageProducts />} />
-          <Route path="categories" element={<ManageCategories />} />
-          <Route path="reports"    element={<Report />} />
-          <Route path="backup"     element={<Backup />} />
-          <Route path="trash"      element={<Trash />} />
-          <Route path="tables"     element={<ManageTables />} />
-          <Route path="settings"   element={<ManageSettings />} />
+          <Route element={<AdminOnly />}>
+            <Route path="delivery"   element={<DeliveryManagement />} />
+            <Route path="staff"      element={<StaffManagement />} />
+            <Route path="customers"  element={<CustomersManagement />} />
+            <Route path="products"   element={<ManageProducts />} />
+            <Route path="categories" element={<ManageCategories />} />
+            <Route path="reports"    element={<Report />} />
+            <Route path="backup"     element={<Backup />} />
+            <Route path="trash"      element={<Trash />} />
+            <Route path="tables"     element={<ManageTables />} />
+            <Route path="settings"   element={<ManageSettings />} />
+          </Route>
         </Route>
 
         {/* Fallback */}
@@ -160,6 +163,7 @@ const App = () => {
       <ScrollToTop />
       <RoutesWithBoundary />
       <ServerWakeBanner />
+      <DemoNotice />
     </Router>
   );
 };

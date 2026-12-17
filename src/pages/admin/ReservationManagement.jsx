@@ -7,6 +7,7 @@ import {
 } from 'react-icons/lu';
 import { useAdminReservation } from '../../hooks/useReservation';
 import { useAuth } from '../../context/AuthContext';
+import { toDateInput } from '../../utils/dateUtils';
 import { useTranslation } from 'react-i18next';
 
 /*
@@ -69,7 +70,7 @@ const ReservationManagement = () => {
       r.user?.email?.toLowerCase().includes(search.toLowerCase()) ||
       String(r.table?.name).toLowerCase().includes(search.toLowerCase());
     const matchDate = !dateFilter ||
-      new Date(r.reserved_at).toISOString().slice(0, 10) === dateFilter;
+      toDateInput(r.reserved_at) === dateFilter;
     return matchStatus && matchSearch && matchDate;
   });
 

@@ -5,6 +5,8 @@ import {
   LuCircleCheck, LuUndo, LuClock, LuBell, LuDollarSign
 } from 'react-icons/lu';
 import usePayment from '../../hooks/usePayment';
+import { useAuth } from '../../context/AuthContext';
+import { getStorageUrl } from '../../utils/imageUrl';
 import { useTranslation } from 'react-i18next';
 
 const FONT_SERIF = { fontFamily: "'Fraunces', Georgia, serif" };
@@ -15,16 +17,13 @@ const STATUS_STYLES = {
   pending:  'bg-[#FBEDD9] text-[#8A5A12] border-[#F1D9AE]',
   paid:     'bg-[#E4F0E7] text-[#2F6844] border-[#C7E0CD]',
   failed:   'bg-[#F5E1DE] text-[#8C3327] border-[#EBC7C1]',
+  rejected: 'bg-[#F5E1DE] text-[#8C3327] border-[#EBC7C1]',
   refunded: 'bg-[#F1EFE9] text-[#6B6259] border-[#E3DFD3]',
 };
 
 // payment method -> translation key
 const METHOD_LABELS = { cash: 'paymentMethod.cash', khqr: 'paymentMethod.khqr', card: 'paymentMethod.card' };
-const FILTERS = ['all', 'pending', 'paid', 'refunded', 'failed'];
-
-// fall back to the live backend (was 127.0.0.1, so receipts were broken on Vercel)
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'https://food-shop-backend-xivl.onrender.com';
-const STORAGE_BASE = `${API_BASE_URL.replace(/\/$/, '')}/storage/`;
+const FILTERS = ['all', 'pending', 'paid', 'refunded', 'rejected'];
 
 const ITEMS_PER_PAGE = 10;
 
@@ -44,6 +43,7 @@ const Modal = ({ onClose, children }) => (
 
 const PaymentManagement = () => {
   const { t, i18n } = useTranslation();
+  const { isAdmin } = useAuth(); // staff can only look at payments
   const { searchTerm = '' } = useOutletContext() || {};
   const locale = i18n.language === 'kh' ? 'km-KH' : 'en-US';
 
@@ -135,7 +135,7 @@ const PaymentManagement = () => {
   if (error) return (
     <div className="p-8 text-center text-[#B5453B] font-bold text-xs uppercase tracking-wider">
       {t('admin.payments.loadFailed')}
-      <button onClick={fetchPayments} className="ml-3 underline text-[#5B6B6F] hover:text-[#1E2A2E] cursor-pointer">
+      <button onClick={() => fetchPayments()} className="ml-3 underline text-[#5B6B6F] hover:text-[#1E2A2E] cursor-pointer">
         {t('error.retry')}
       </button>
     </div>
@@ -162,7 +162,7 @@ const PaymentManagement = () => {
         </div>
         <div className="flex items-center gap-3">
           <button
-            onClick={fetchPayments}
+            onClick={() => fetchPayments()}
             className="bg-white border border-[#E8E3D8] text-[#5B6B6F] px-4 py-2.5 rounded-lg text-xs font-bold uppercase tracking-wider hover:bg-[#FBF9F5] transition cursor-pointer shadow-sm flex items-center gap-2"
           >
             <LuRefreshCw size={14} /> {t('admin.common.refresh')}
@@ -272,7 +272,7 @@ const PaymentManagement = () => {
                       <LuEye size={13} />
                     </button>
 
-                    {payment.status === 'pending' && (
+                    {isAdmin && payment.status === 'pending' && (
                       <button
                         onClick={() => handleConfirm(payment.id)}
                         className="p-2 bg-[#E4F0E7] border border-[#C7E0CD] hover:bg-[#D3E7D9] text-[#2F6844] rounded-lg cursor-pointer transition shadow-2xs"
@@ -282,7 +282,7 @@ const PaymentManagement = () => {
                       </button>
                     )}
 
-                    {payment.status === 'paid' && (
+                    {isAdmin && payment.status === 'paid' && (
                       <button
                         onClick={() => handleRefund(payment.id)}
                         className="p-2 bg-[#FBEDD9] border border-[#F1D9AE] hover:bg-[#F6E2C0] text-[#8A5A12] rounded-lg cursor-pointer transition shadow-2xs"
@@ -292,13 +292,15 @@ const PaymentManagement = () => {
                       </button>
                     )}
 
-                    <button
-                      onClick={() => setDeleting(payment)}
-                      className="p-2 bg-white border border-[#EBC7C1] hover:bg-[#F5E1DE] text-[#B5453B] rounded-lg cursor-pointer transition shadow-2xs"
-                      title={t('common.delete')}
-                    >
-                      <LuTrash2 size={13} />
-                    </button>
+                    {isAdmin && (
+                      <button
+                        onClick={() => setDeleting(payment)}
+                        className="p-2 bg-white border border-[#EBC7C1] hover:bg-[#F5E1DE] text-[#B5453B] rounded-lg cursor-pointer transition shadow-2xs"
+                        title={t('common.delete')}
+                      >
+                        <LuTrash2 size={13} />
+                      </button>
+                    )}
                   </div>
                 </td>
               </tr>
@@ -383,7 +385,7 @@ const PaymentManagement = () => {
                   {t('admin.payments.receipt')}
                 </span>
                 <img
-                  src={`${STORAGE_BASE}${viewing.receipt_image}`}
+                  src={getStorageUrl(viewing.receipt_image)}
                   alt={t('admin.payments.receipt')}
                   className="w-full rounded-lg border border-[#E8E3D8] shadow-sm object-contain max-h-[250px] bg-[#FBF9F5]"
                   onError={e => {
@@ -422,7 +424,7 @@ const PaymentManagement = () => {
           </div>
 
           <div className="flex gap-2.5 pt-4 mt-2 border-t border-[#EFEBE2]">
-            {viewing.status === 'pending' && (
+            {isAdmin && viewing.status === 'pending' && (
               <button
                 onClick={() => { handleConfirm(viewing.id); setViewing(null); }}
                 className="flex-1 bg-[#3F7D58] text-white py-2.5 rounded-lg text-xs font-black uppercase tracking-wider hover:bg-[#35674A] transition cursor-pointer flex items-center justify-center gap-1.5 shadow-sm"

@@ -18,7 +18,7 @@ const ServerWakeBanner = () => {
     let readyTimer;
     const unsubscribe = subscribeServerState((s) => {
       setStatus(s.status);
-      if (s.status === 'waking' || s.status === 'down') wasWaking = true;
+      if (['waking', 'down', 'dbDown'].includes(s.status)) wasWaking = true;
       if (s.status === 'awake' && wasWaking) {
         wasWaking = false;
         setShowReady(true);
@@ -42,7 +42,8 @@ const ServerWakeBanner = () => {
     return () => clearInterval(id);
   }, [status]);
 
-  const visible = status === 'waking' || status === 'down' || showReady;
+  const isDown = status === 'down' || status === 'dbDown';
+  const visible = status === 'waking' || isDown || showReady;
   if (!visible) return null;
 
   const base =
@@ -58,12 +59,12 @@ const ServerWakeBanner = () => {
     );
   }
 
-  if (status === 'down') {
+  if (isDown) {
     return (
       <div role="alert" className={`${base} bg-white border border-red-200 text-gray-700`}>
         <div className="flex-1">
-          <p className="text-sm font-black text-red-600">{t('server.downTitle')}</p>
-          <p className="text-xs text-gray-500 mt-1 leading-relaxed">{t('server.downHint')}</p>
+          <p className="text-sm font-black text-red-600">{t(status === 'dbDown' ? 'server.dbDownTitle' : 'server.downTitle')}</p>
+          <p className="text-xs text-gray-500 mt-1 leading-relaxed">{t(status === 'dbDown' ? 'server.dbDownHint' : 'server.downHint')}</p>
         </div>
         <button
           onClick={() => wakeServer({ force: true })}

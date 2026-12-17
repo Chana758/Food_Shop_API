@@ -1,5 +1,7 @@
 
-export const BAKONG_ACCOUNT_ID = 'demo_fake@abaa';
+// Fake by default, so nobody can send real money from the demo.
+export const BAKONG_ACCOUNT_ID = import.meta.env.VITE_BAKONG_ACCOUNT_ID || 'demo_fake@abaa';
+export const IS_DEMO_KHQR = !import.meta.env.VITE_BAKONG_ACCOUNT_ID;
 export const MERCHANT_NAME = 'KHMER FRESH';
 export const MERCHANT_CITY = 'Phnom Penh';
 

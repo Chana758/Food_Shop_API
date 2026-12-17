@@ -6,7 +6,7 @@ import {
   LuPlus, LuPencil, LuTrash, LuShapes, LuImage, LuFolder, LuSave
 } from "react-icons/lu";
 import { categoryService } from "../../service/categoryService";
-import { getPublicImageUrl, getImageUrl } from '../../utils/imageUrl';
+import { FALLBACK_IMG, getImageUrl } from '../../utils/imageUrl';
 import { useTranslation } from 'react-i18next';
 /*
   Palette matched to the Khmer-Fresh admin (see Dashboard / Contacts /
@@ -200,13 +200,10 @@ const ManagementCategories = () => {
                   <td className="px-5 py-3.5 font-bold text-xs text-[#1E2A2E]">{cat.name}</td>
                   <td className="px-5 py-3.5">
                     <img
-                      src={getPublicImageUrl(cat.image,'https://placehold.co/400x300')}
+                      src={getImageUrl(cat.image)}
                       className="w-16 h-10 object-cover rounded-md border border-[#E8E3D8] bg-[#FBF9F5] shadow-2xs"
                       alt={cat.name}
-                      onError={e => {
-                        const backendUrl = getImageUrl(cat.image, 'https://placehold.co/100x100');
-                        e.target.src = e.target.src === backendUrl ? 'https://placehold.co/100x100' : backendUrl;
-                      }}
+                      onError={e => { e.target.onerror = null; e.target.src = FALLBACK_IMG; }}
                     />
                   </td>
                   <td className="px-5 py-3.5 text-[#5B6B6F] text-xs font-medium max-w-xs truncate">

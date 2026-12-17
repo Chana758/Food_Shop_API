@@ -5,10 +5,9 @@ import {
     FaHome, FaHistory, FaReceipt,
 } from 'react-icons/fa';
 import useEcho from '../../hooks/useEcho';
-import { getImageUrl as buildImageUrl } from '../../utils/imageUrl';
+import { FALLBACK_IMG, getImageUrl as buildImageUrl } from '../../utils/imageUrl';
 import { useTranslation } from 'react-i18next';
 
-const FALLBACK_IMG = 'https://placehold.co/400x300?text=Khmer+Fresh';
 
 // Was hard-coded to 127.0.0.1, so images were broken on the live site
 const getImageUrl = (path) =>

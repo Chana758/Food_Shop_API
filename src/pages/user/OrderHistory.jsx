@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { getImageUrl as buildImageUrl } from '../../utils/imageUrl';
+import { FALLBACK_IMG, getImageUrl as buildImageUrl } from '../../utils/imageUrl';
 import {
   FaHistory, FaMapMarkerAlt, FaChevronDown, FaChevronUp,
   FaShoppingBag, FaArrowLeft, FaUser, FaSpinner,
@@ -28,7 +28,7 @@ const OrderHistory = () => {
       try {
         setLoading(true);
         // GET /api/orders — returns current user's orders only
-        const res = await axiosInstance.get('/orders');
+        const res = await axiosInstance.get('/orders', { params: { per_page: 100 } });
         const data = res.data?.data;
 
         // Handle both paginated { data: [...] } and plain array
@@ -46,7 +46,6 @@ const OrderHistory = () => {
   }, [navigate]);
 
   // Helpers 
-  const FALLBACK_IMG = 'https://placehold.co/400x300?text=Khmer+Fresh';
   const getImageUrl = (p) => buildImageUrl(p, FALLBACK_IMG);
 
   const formatDate = (str) =>
@@ -64,6 +63,7 @@ const OrderHistory = () => {
       cooking:   'text-orange-600 bg-orange-50 border-orange-100',
       served:    'text-blue-600 bg-blue-50 border-blue-100',
       paid:      'text-green-600 bg-green-50 border-green-100',
+      refunded:  'text-gray-600 bg-gray-50 border-gray-200',
       cancelled: 'text-red-600 bg-red-50 border-red-100',
       delivered: 'text-green-600 bg-green-50 border-green-100',
     };

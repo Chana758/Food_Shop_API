@@ -5,7 +5,7 @@ import {
   LuTrash2, LuRefreshCw, LuX, LuUsers, LuBookmarkCheck, LuDollarSign
 } from 'react-icons/lu';
 import axiosInstance from '../../api/axios';
-import { getImageUrl } from '../../utils/imageUrl';
+import { FALLBACK_IMG, getImageUrl } from '../../utils/imageUrl';
 import { getFinalPrice, hasDiscount } from '../../utils/priceUtils';
 import { useTranslation } from 'react-i18next';
 
@@ -13,7 +13,6 @@ import { useTranslation } from 'react-i18next';
 const finalPrice = (p) => getFinalPrice(p?.price, p?.discount_price, p?.discount_expires_at);
 const onDiscount = (p) => hasDiscount(p?.price, p?.discount_price, p?.discount_expires_at);
 
-const FALLBACK_IMG = 'https://placehold.co/400x300?text=Khmer+Fresh';
 
 // Modal
 const Modal = ({ onClose, children }) => (

@@ -302,7 +302,7 @@ const StaffManagement = () => {
                 <label className="block text-[10px] font-black uppercase text-slate-500 mb-1">{t('auth.phoneNumber')}</label>
                 <input
                   className="w-full p-2.5 rounded-lg border border-slate-200 font-bold focus:outline-slate-900 bg-slate-50"
-                  placeholder="e.g. 0972324523"
+                  placeholder="e.g. 012345678"
                   value={formData.phone || ''}
                   onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                 />

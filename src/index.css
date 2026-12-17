@@ -29,3 +29,5 @@ html[lang="km"] body *:not(svg):not(svg *) {
   --page-bg: #FBF9F5;
   --page-accent: #10b981;
 }
+/* Sidebar in the accent color: the section colors have no contrast there */
+[data-theme-target="sidebar"] .sidebar-icon { color: #fff; }

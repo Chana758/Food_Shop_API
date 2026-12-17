@@ -47,7 +47,7 @@ export const useAdminContact = () => {
     setError(null);
     try {
       const [listRes, statsRes] = await Promise.all([
-        contactService.getAll(params),
+        contactService.getAll({ per_page: 1000, ...params }),
         contactService.getStats().catch(() => null),
       ]);
 

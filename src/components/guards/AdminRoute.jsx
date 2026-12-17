@@ -1,5 +1,5 @@
 import React from 'react';
-import { Navigate } from 'react-router-dom';
+import { Navigate, Outlet, useOutletContext } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useTranslation } from 'react-i18next';
 
@@ -28,6 +28,14 @@ const AdminRoute = ({ children }) => {
     }
 
     return children;
+};
+
+/** Pages the API only opens for admins: staff go back to the dashboard. */
+export const AdminOnly = () => {
+    const { isAdmin } = useAuth();
+    const context = useOutletContext(); // the header's search text, from AdminLayout
+
+    return isAdmin ? <Outlet context={context} /> : <Navigate to="/admin/dashboard" replace />;
 };
 
 export default AdminRoute;

@@ -10,7 +10,7 @@ import { productService }  from '../../service/productService';
 import { hasDiscount, getFinalPrice, getDiscountPercent, getDiscountExpiryLabel, fmt } from '../../utils/priceUtils';
 import { apiErrorMessage } from '../../utils/apiError';
 import i18n from '../../i18n';
-import { getPublicImageUrl } from '../../utils/imageUrl';
+import { getImageUrl } from '../../utils/imageUrl';
 import { useTranslation } from 'react-i18next';
 
 const FONT_SERIF = { fontFamily: "'Fraunces', Georgia, serif" };
@@ -76,7 +76,7 @@ const ManageProducts = () => {
       try {
         const [catRes, prodRes] = await Promise.all([
           categoryService.getAll({ per_page: 100 }),
-          productService.getAll({ per_page: 100 }),
+          productService.getAll({ per_page: 1000, include_inactive: 1 }),
         ]);
         if (!isMounted) return;
         const catList  = catRes?.data?.data  || catRes?.data  || [];
@@ -94,7 +94,7 @@ const ManageProducts = () => {
 
   const refreshProducts = async () => {
     try {
-      const res  = await productService.getAll({ per_page: 100 });
+      const res  = await productService.getAll({ per_page: 1000, include_inactive: 1 });
       const list = res?.data?.data || res?.data || [];
       setAllProducts(Array.isArray(list) ? list : []);
     } catch { toast.error(t('admin.products.loadFailed')); }
@@ -129,7 +129,8 @@ const ManageProducts = () => {
       if (key === 'image_path') return;
       if (key === 'image' && formData.image instanceof File) { data.append('image', formData.image); return; }
       if (key === 'is_active' || key === 'is_featured') { data.append(key, formData[key] ? 1 : 0); return; }
-      if (key === 'discount_expires_at') { data.append(key, formData[key] || ''); return; }
+      // An emptied field is sent as '' (= null), so an edit can remove a discount or a description
+      if (['description', 'discount_price', 'discount_expires_at', 'sku', 'prep_time'].includes(key)) { data.append(key, formData[key] ?? ''); return; }
       if (formData[key] !== null && formData[key] !== undefined && formData[key] !== '') data.append(key, formData[key]);
     });
     try {
@@ -227,7 +228,7 @@ const ManageProducts = () => {
           )}
         </div>
         <button onClick={openAddModal} className="bg-[#1E2A2E] text-white px-5 py-2.5 rounded-lg text-xs font-bold uppercase tracking-wider hover:bg-[#2A3B3F] transition cursor-pointer shadow-md whitespace-nowrap">
-          + Add New Product
+          + {t('admin.products.addNew')}
         </button>
       </div>
 
@@ -265,7 +266,7 @@ const ManageProducts = () => {
                   <div className="p-3 pb-0">
                     <div className="relative rounded-xl overflow-hidden bg-[#FBF9F5] shadow-sm">
                       <img
-                        src={getPublicImageUrl(p.image, 'https://placehold.co/400x300')}
+                        src={getImageUrl(p.image, 'https://placehold.co/400x300')}
                         className={`w-full h-44 object-cover group-hover:scale-105 transition-transform duration-500 ${Number(p.stock_quantity) <= 0 ? 'opacity-40 grayscale' : ''}`}
                         onError={e => { e.target.onerror = null; e.target.src = 'https://placehold.co/400x300'; }}
                         alt={p.name}
@@ -497,7 +498,7 @@ const ManageProducts = () => {
                   {!isAddMode && formData.image_path && (
                     <div className="flex-shrink-0">
                       <img
-                        src={getPublicImageUrl(formData.image_path)}
+                        src={getImageUrl(formData.image_path)}
                         className="w-20 h-20 object-cover rounded-xl border border-[#E8E3D8] shadow-sm"
                         alt={t('admin.common.currentImage')}
                       />

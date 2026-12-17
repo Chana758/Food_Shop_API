@@ -9,6 +9,7 @@
 // failing with a timeout, and <ServerWakeBanner /> tells the customer
 // what is happening.
 
+// The hosted backend is the default; .env.local points to a local Laravel.
 export const API_URL =
   import.meta.env.VITE_API_URL || 'https://food-shop-backend-xivl.onrender.com/api';
 
@@ -16,7 +17,7 @@ const PING_TIMEOUT_MS = 90000; // a cold start can take about a minute
 const SLOW_AFTER_MS   = 2500;  // after this long we assume the server was asleep
 const AWAKE_FOR_MS    = 10 * 60 * 1000; // trust "awake" for 10 min, then ping again
 
-// status: 'unknown' | 'checking' | 'waking' | 'awake' | 'down'
+// status: 'unknown' | 'checking' | 'waking' | 'awake' | 'down' | 'dbDown'
 let state = { status: 'unknown', startedAt: 0 };
 let pending = null;
 let lastAwakeAt = 0;
@@ -60,7 +61,12 @@ export const wakeServer = ({ force = false } = {}) => {
     cache: 'no-store',
     signal: controller.signal,
   })
-    .then((res) => {
+    .then(async (res) => {
+      // 503 = the server is awake but its database is not (Supabase pauses too)
+      if (res.status === 503 && (await res.json().catch(() => null))?.db === 'down') {
+        setState({ status: 'dbDown' });
+        return false;
+      }
       if (!res.ok) throw new Error(`ping ${res.status}`);
       lastAwakeAt = Date.now();
       setState({ status: 'awake' });

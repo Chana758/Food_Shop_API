@@ -236,7 +236,7 @@ const ManageSettings = () => {
     dark_mode: false,
     compact_mode: false,
     accent_color: '#10b981',
-    theme_target: 'sidebar', 
+    theme_target: 'page',
     two_fa: false,
     auto_logout: true,
     logout_time: '30'

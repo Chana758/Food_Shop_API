@@ -29,14 +29,13 @@ export const authService = {
   },
 
   logout: async () => {
+    // Read the token now: the caller clears the session right after this call
+    const token = sessionStorage.getItem('access_token');
+    if (!token) return;
     try {
-      await api.post('/logout');
+      await api.post('/logout', null, { headers: { Authorization: `Bearer ${token}` } });
     } catch {
-      // ignore — still clear local state below
-    } finally {
-      sessionStorage.removeItem('access_token');
-      sessionStorage.removeItem('user');
-      sessionStorage.removeItem('currentUser');
+      // ignore: the session is already cleared in this browser
     }
   },
 

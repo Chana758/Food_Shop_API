@@ -7,6 +7,8 @@ import {
 } from 'react-icons/lu';
 import useOrder from '../../hooks/useOrder';
 import orderService from '../../service/orderService';
+import { useAuth } from '../../context/AuthContext';
+import { formatDateTime } from '../../utils/dateUtils';
 import { useTranslation } from 'react-i18next';
 
 /*
@@ -92,7 +94,8 @@ const Modal = ({ onClose, children }) => (
 );
 
 const ManageOrders = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const { isAdmin } = useAuth(); // only admins may delete orders
   const { searchTerm = '' } = useOutletContext() || {};
   const { orders, loading, error, fetchOrders, advanceStatus, removeOrder } = useOrder();
 
@@ -116,8 +119,6 @@ const ManageOrders = () => {
     }
   }, []);
 
-  useEffect(() => { fetchStatusCounts(); }, [fetchStatusCounts]);
-
   // Keep tab counts in sync whenever the order list itself refreshes
   // (poll / Echo / manual refresh) — useOrder() already re-triggers on
   // all of those, so piggyback on `orders` changing rather than adding
@@ -129,7 +130,7 @@ const ManageOrders = () => {
     const searchVal = searchTerm.toLowerCase();
     const matchesSearch =
       String(o.id).includes(searchVal) ||
-      (o.user?.name ?? '').toLowerCase().includes(searchVal);
+      (o.customer_name ?? o.user?.name ?? '').toLowerCase().includes(searchVal);
     return matchesStatus && matchesSearch;
   });
 
@@ -186,7 +187,7 @@ const ManageOrders = () => {
           <p className="text-xs text-[#8B9296] font-semibold mt-0.5">{t('admin.orders.subtitle')}</p>
         </div>
         <button
-          onClick={() => { fetchOrders(); fetchStatusCounts(); }}
+          onClick={() => fetchOrders()}
           className="bg-white border border-[#E8E3D8] text-[#5B6B6F] px-4 py-2.5 rounded-lg text-xs font-bold uppercase tracking-wider hover:bg-[#FBF9F5] transition cursor-pointer shadow-sm flex items-center gap-2"
         >
           <LuRefreshCw size={14} className={loading ? 'animate-spin' : ''} /> {t('admin.common.refresh')}
@@ -265,7 +266,7 @@ const ManageOrders = () => {
                   </span>
                 </td>
                 <td className="px-5 py-3.5 text-[#8B9296] text-xs font-medium">
-                  {order.created_at?.slice(0, 16).replace('T', ' ')}
+                  {formatDateTime(order.created_at, i18n.language)}
                 </td>
                 <td className="px-5 py-3.5">
                   <div className="flex justify-center items-center gap-1.5">
@@ -294,13 +295,15 @@ const ManageOrders = () => {
                       </span>
                     )}
 
-                    <button
-                      onClick={() => setDeleting(order)}
-                      className="p-2 bg-white border border-[#EBC7C1] hover:bg-[#F5E1DE] text-[#B5453B] rounded-lg cursor-pointer transition shadow-2xs"
-                      title={t('admin.orders.deleteTitle')}
-                    >
-                      <LuTrash2 size={13} />
-                    </button>
+                    {isAdmin && (
+                      <button
+                        onClick={() => setDeleting(order)}
+                        className="p-2 bg-white border border-[#EBC7C1] hover:bg-[#F5E1DE] text-[#B5453B] rounded-lg cursor-pointer transition shadow-2xs"
+                        title={t('admin.orders.deleteTitle')}
+                      >
+                        <LuTrash2 size={13} />
+                      </button>
+                    )}
                   </div>
                 </td>
               </tr>
@@ -392,7 +395,7 @@ const ManageOrders = () => {
               </div>
               <div>
                 <span className="text-[10px] font-black uppercase text-[#9AA0A0] block mb-0.5">{t('admin.orders.placedAt')}</span>
-                <span className="font-bold text-[#5B6B6F]">{viewing.created_at?.slice(0, 16).replace('T', ' ')}</span>
+                <span className="font-bold text-[#5B6B6F]">{formatDateTime(viewing.created_at, i18n.language)}</span>
               </div>
             </div>
 
@@ -469,7 +472,7 @@ const ManageOrders = () => {
               {t('admin.orders.deleteQ')} <span className="font-black text-[#1E2A2E]">#{deleting.id}</span>?
             </p>
             <div className="p-3 bg-[#F5E1DE] border border-[#EBC7C1] rounded-lg text-[#8C3327] font-semibold">
-              ⚠️ Stock will be restored automatically. This action cannot be undone.
+              ⚠️ {t('admin.orders.deleteHint')}
             </div>
           </div>
 
