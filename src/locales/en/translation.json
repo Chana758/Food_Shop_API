@@ -1430,6 +1430,7 @@
     "expired": "QR Code Expired"
   },
   "demo": {
+    "bar": "Portfolio demo: the menu, prices and orders are not real.",
     "tryAs": "Demo: fake data, no real payments. Sign in as:",
     "customer": "Customer",
     "staff": "Staff",

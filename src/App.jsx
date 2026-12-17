@@ -63,6 +63,7 @@ import Category          from './pages/user/menu/Category';
 
 // ── Server wake-up notice (Render free plan sleeps when idle)
 import ServerWakeBanner from './components/common/ServerWakeBanner';
+import DemoBar from './components/common/DemoBar';
 import DemoNotice from './components/common/DemoNotice';
 
 // Scroll to top on every route change
@@ -161,6 +162,7 @@ const App = () => {
   return (
     <Router>
       <ScrollToTop />
+      <DemoBar />
       <RoutesWithBoundary />
       <ServerWakeBanner />
       <DemoNotice />
