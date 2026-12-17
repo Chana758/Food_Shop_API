@@ -19,7 +19,9 @@ Customers order in **Khmer or English** for delivery and book a table; staff run
 - Khmer and English, on phones and computers.
 - Waits politely for the free server: a "waking up" notice instead of an error.
 
-> **Practice project.** All data is invented and no real payment is possible. Please don't enter your real details; choose **Cash on Delivery** to test checkout.
+> **Practicum project.** Started at the Royal University of Phnom Penh in a team of three; I wrote the frontend and the backend. Later I improved it and put it online for my portfolio.
+>
+> **Demo only.** All data is invented and no real payment is possible. Please don't enter your real details; choose **Cash on Delivery** to test checkout.
 
 ![Khmer-Fresh home page](docs/screenshots/home.jpg)
 
