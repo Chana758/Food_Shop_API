@@ -1,7 +1,7 @@
 // src/utils/imageUrl.js
-import { API_URL } from '../api/serverWake';
+import { BACKEND_URL } from '../api/serverWake';
 
-const STORAGE_URL = `${(import.meta.env.VITE_API_BASE_URL || API_URL.replace(/\/api\/?$/, '')).replace(/\/$/, '')}/storage`;
+const STORAGE_URL = `${BACKEND_URL}/storage`;
 
 export const FALLBACK_IMG = 'https://placehold.co/400x300?text=Khmer+Fresh';
 

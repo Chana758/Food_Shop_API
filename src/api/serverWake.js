@@ -10,8 +10,10 @@
 // what is happening.
 
 // The hosted backend is the default; .env.local points to a local Laravel.
-export const API_URL =
-  import.meta.env.VITE_API_URL || 'https://khmer-fresh-api.onrender.com/api';
+export const BACKEND_URL = (
+  import.meta.env.VITE_BACKEND_URL || 'https://khmer-fresh-api.onrender.com'
+).replace(/\/$/, '');
+export const API_URL = `${BACKEND_URL}/api`;
 
 const PING_TIMEOUT_MS = 90000; // a cold start can take about a minute
 const SLOW_AFTER_MS   = 2500;  // after this long we assume the server was asleep
