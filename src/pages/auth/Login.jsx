@@ -4,6 +4,7 @@ import { FaEnvelope, FaLock, FaEye, FaEyeSlash, FaArrowLeft } from 'react-icons/
 import { authService } from '../../service/authService';
 import { useAuth } from '../../context/AuthContext';
 import { useTranslation } from 'react-i18next';
+import { IS_DEMO, DEMO_ACCOUNTS } from '../../config/demo';
 
 const Login = () => {
   const { t } = useTranslation();
@@ -21,13 +22,12 @@ const Login = () => {
     setError('');
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const signIn = async (credentials) => {
     setLoading(true);
     setError('');
 
     try {
-      const data = await authService.login(formData);
+      const data = await authService.login(credentials);
 
       if (data.status === 'success') {
         // AuthContext.login() saves: access_token + user + currentUser (legacy)
@@ -45,7 +45,9 @@ const Login = () => {
       }
     } catch (err) {
       // Show the message in the current language (the API answers in English)
-      if (err.message === 'Network Error') setError(t('error.network'));
+      if (err.message?.toLowerCase().includes('blocked')) setError(t('auth.blocked'));
+      else if (err.message === 'Too Many Attempts.') setError(t('auth.tooMany'));
+      else if (err.message === 'Network Error') setError(t('error.network'));
       else if (err.errors) setError(t('auth.checkFields'));
       else if (err.message?.startsWith('There is a technical issue')) setError(t('auth.loginFailed'));
       else setError(t('auth.invalidCredentials'));
@@ -75,7 +77,7 @@ const Login = () => {
         </div>
 
         <div className="bg-white border border-gray-100 p-8 md:p-10 shadow-sm rounded-sm">
-          <form onSubmit={handleSubmit} className="space-y-8">
+          <form onSubmit={(e) => { e.preventDefault(); signIn(formData); }} className="space-y-8">
 
             {justRegistered && !error && (
               <div className="bg-green-50 p-4 border-l-4 border-green-600 text-green-800 text-[10px] font-black uppercase tracking-widest">
@@ -104,7 +106,6 @@ const Login = () => {
             <div className="space-y-3">
               <div className="flex justify-between items-center">
                 <label className="block text-[10px] font-black text-[#2D4A22] uppercase tracking-[0.2em]">{t('auth.password')}</label>
-                <a href="#" className="text-[9px] font-black text-gray-400 hover:text-[#2D4A22] uppercase tracking-widest transition-colors">{t('auth.forgot')}</a>
               </div>
               <div className="relative group">
                 <FaLock className="absolute left-0 top-1/2 -translate-y-1/2 text-gray-300 group-focus-within:text-[#F58220] transition-colors" size={14} />
@@ -147,12 +148,22 @@ const Login = () => {
           </div>
         </div>
 
-        <div className="mt-8 flex items-center justify-center gap-4 py-4 px-6 bg-gray-50 border border-gray-100">
-          <div className="w-2 h-2 rounded-full bg-[#F58220] animate-pulse" />
-          <p className="text-[9px] font-bold text-gray-500 uppercase tracking-widest">
-            {t('auth.demoLabel')}: demo-user@example.com / DemoUser@2026
-          </p>
-        </div>
+        {IS_DEMO && (
+          <div className="mt-8 py-5 px-6 bg-gray-50 border border-gray-100">
+            <p className="text-xs font-bold text-gray-500 text-center mb-4">{t('demo.tryAs')}</p>
+            <div className="grid grid-cols-3 gap-3">
+              {DEMO_ACCOUNTS.map(({ role, email, password }) => (
+                <button
+                  key={role} type="button" disabled={loading}
+                  onClick={() => { setFormData({ email, password }); signIn({ email, password }); }}
+                  className="py-3 bg-white border-2 border-[#2D4A22]/15 text-xs font-black text-[#2D4A22] hover:border-[#F58220] hover:text-[#F58220] transition-colors disabled:opacity-50"
+                >
+                  {t(`demo.${role}`)}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
