@@ -1,13 +1,10 @@
 import React, { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import { FaUtensils, FaHeart, FaFacebook, FaInstagram, FaLinkedin, FaQuoteLeft, FaArrowRight } from 'react-icons/fa';
+import { FaUtensils, FaHeart, FaGithub, FaQuoteLeft, FaArrowRight } from 'react-icons/fa';
 import { MdDeliveryDining } from 'react-icons/md';
 import { BiLeaf } from 'react-icons/bi';
 
-// រក្សារូបភាពក្រុមការងារ
-import senngImage from '../../assets/image/sengsarina.jpg';
-import vizaImage from '../../assets/image/viza.jpg';
 import channaImage from '../../assets/image/channa.jpg';
 
 import AOS from "aos";
@@ -23,13 +20,6 @@ const About = () => {
       once: true,
     });
   }, []);
-
-  // រក្សាទិន្នន័យក្រុមការងារ (keep all old data)
-  const teamMembers = [
-    { name: "CHANNA", role: t('about.generalManager'), image: channaImage, delay: "0" },
-    { name: "Sarina", role: t('about.headChef'), image: senngImage, delay: "200" },
-    { name: "VIZA", role: t('about.pastryChef'), image: vizaImage, delay: "400" }
-  ];
 
   return (
     <div className="w-full min-h-screen bg-[#FDFDFD] pt-24 pb-16 overflow-hidden">
@@ -112,32 +102,22 @@ const About = () => {
           </div>
         </div>
 
-        {/* --- Team Section (3 Column Layout) --- */}
-        <div className="mb-28">
-          <div className="text-center mb-16">
-            <h2 data-aos="fade-up" className="text-4xl font-black text-[#2D4A22] uppercase tracking-tighter">
-              {t('about.meetOurTeam')}
-            </h2>
-            <div className="w-20 h-1 bg-[#F58220] mx-auto mt-4"></div>
-          </div>
-
-          <div className="grid md:grid-cols-3 gap-8">
-            {teamMembers.map((member, index) => (
-              <div key={index} data-aos="fade-up" data-aos-delay={member.delay} className="group relative overflow-hidden bg-white">
-                <div className="h-[500px] overflow-hidden">
-                  <img src={member.image} className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-1000 group-hover:scale-110" />
-                </div>
-                <div className="absolute inset-0 bg-gradient-to-t from-[#2D4A22] via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex flex-col justify-end p-8 text-white">
-                  <h3 className="text-2xl font-black uppercase italic">{member.name}</h3>
-                  <p className="text-[#F58220] text-xs font-bold uppercase tracking-widest mb-4">{member.role}</p>
-                  <div className="flex gap-4">
-                    <FaFacebook className="hover:text-[#F58220] cursor-pointer" />
-                    <FaInstagram className="hover:text-[#F58220] cursor-pointer" />
-                    <FaLinkedin className="hover:text-[#F58220] cursor-pointer" />
-                  </div>
-                </div>
-              </div>
-            ))}
+        {/* --- Who built this site --- */}
+        <div data-aos="fade-up" className="mb-28 grid md:grid-cols-[320px_1fr] bg-white border border-gray-100">
+          <img src={channaImage} alt="Sam Channa" className="w-full h-[380px] object-cover object-[center_30%]" />
+          <div className="p-8 md:p-14 flex flex-col justify-center items-start">
+            <span className="text-[#F58220] font-black text-xs uppercase tracking-[0.3em] mb-4">{t('about.builtBy')}</span>
+            <h2 className="text-4xl font-black text-[#2D4A22] tracking-tight">Sam Channa</h2>
+            <p className="text-gray-700 font-bold mt-2">{t('about.developerRole')}</p>
+            <p className="text-gray-500 leading-relaxed mt-6 max-w-xl">{t('about.developerText')}</p>
+            <a
+              href="https://github.com/Chana758"
+              target="_blank"
+              rel="noreferrer"
+              className="mt-8 inline-flex items-center gap-3 px-8 py-4 bg-[#2D4A22] text-white font-black text-xs tracking-widest hover:bg-[#F58220] transition-colors"
+            >
+              <FaGithub size={16} /> GitHub
+            </a>
           </div>
         </div>
 
