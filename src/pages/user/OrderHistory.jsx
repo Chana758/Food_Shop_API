@@ -7,6 +7,7 @@ import {
 } from 'react-icons/fa';
 import { MdOutlineReceiptLong } from 'react-icons/md';
 import axiosInstance from '../../api/axios';
+import orderService from '../../service/orderService';
 import { useTranslation } from 'react-i18next';
 
 const OrderHistory = () => {
@@ -18,6 +19,8 @@ const OrderHistory = () => {
   const [error, setError]             = useState(null);
   const [expandedOrders, setExpanded] = useState([]);
   const [filterStatus, setFilter]     = useState('all');
+  const [cancellingId, setCancelling] = useState(null);
+  const [cancelError, setCancelError] = useState(null); // id of the order that could not be cancelled
 
   // Fetch orders from API 
   useEffect(() => {
@@ -80,6 +83,23 @@ const OrderHistory = () => {
       failed:     'text-red-600 bg-red-50',
     };
     return map[status] ?? 'text-gray-500 bg-gray-50';
+  };
+
+  // Only while the kitchen has not started. The API checks this again and puts the stock back.
+  const handleCancel = async (id) => {
+    if (!window.confirm(t('orderHistory.confirmCancel', { id }))) return;
+
+    setCancelling(id);
+    setCancelError(null);
+    try {
+      const updated = await orderService.cancel(id);
+      setOrders(prev => prev.map(o => (o.id === id ? { ...o, ...updated } : o)));
+    } catch (err) {
+      console.error('Failed to cancel order:', err.response ?? err);
+      setCancelError(id);
+    } finally {
+      setCancelling(null);
+    }
   };
 
   const handleReorder = (items) => {
@@ -327,6 +347,20 @@ const OrderHistory = () => {
                         >
                           {t('orderHistory.reorderItems')}
                         </button>
+                      )}
+
+                      {/* Cancel button */}
+                      {order.status === 'pending' && (
+                        <button
+                          onClick={() => handleCancel(order.id)}
+                          disabled={cancellingId === order.id}
+                          className="w-full py-4 border border-red-200 text-red-600 text-[9px] font-black uppercase tracking-[0.3em] hover:bg-red-50 transition-colors disabled:opacity-50"
+                        >
+                          {t(cancellingId === order.id ? 'orderHistory.cancelling' : 'orderHistory.cancelOrder')}
+                        </button>
+                      )}
+                      {cancelError === order.id && (
+                        <p role="alert" className="text-xs font-bold text-red-600">{t('orderHistory.cancelFailed')}</p>
                       )}
                     </div>
                   </div>

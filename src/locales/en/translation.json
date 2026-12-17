@@ -272,6 +272,10 @@
     "noOrderDesc": "We couldn't find order details for this page — this can happen after a refresh."
   },
   "orderHistory": {
+    "cancelOrder": "Cancel order",
+    "cancelling": "Cancelling…",
+    "confirmCancel": "Cancel order #{{id}}?",
+    "cancelFailed": "This order can't be cancelled any more. Please reload the page to see its status.",
     "title": "Order History",
     "subtitle": "View all your past orders",
     "filters": "Filters",
