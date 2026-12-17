@@ -161,7 +161,7 @@ cp .env.example .env.local   # restart npm run dev after this
 
 ## Deployment
 
-Vercel builds and publishes the site on every push to `main`. The API runs in Docker on Render with a Neon PostgreSQL database; its setup is in the [backend README](https://github.com/Chana758/Food_Shop_Backend#deployment).
+Vercel builds and publishes the site on every push to `main`. The API runs on Render with a Neon PostgreSQL database; its setup is in the [backend README](https://github.com/Chana758/Food_Shop_Backend#deployment).
 
 ---
 
