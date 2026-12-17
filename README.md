@@ -64,7 +64,7 @@ Everything Staff can do, plus:
 | Data       | Axios, custom hooks, react-i18next           |
 | Payments   | KHQR (Bakong), demo mode only                |
 | Backend    | Laravel (PHP)                                |
-| Database   | Supabase (PostgreSQL)                        |
+| Database   | Neon (PostgreSQL)                            |
 | Deployment | Vercel (frontend), Docker on Render (backend) |
 
 ## Getting started

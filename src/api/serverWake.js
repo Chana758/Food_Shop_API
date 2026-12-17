@@ -11,7 +11,7 @@
 
 // The hosted backend is the default; .env.local points to a local Laravel.
 export const API_URL =
-  import.meta.env.VITE_API_URL || 'https://food-shop-backend-xivl.onrender.com/api';
+  import.meta.env.VITE_API_URL || 'https://khmer-fresh-api.onrender.com/api';
 
 const PING_TIMEOUT_MS = 90000; // a cold start can take about a minute
 const SLOW_AFTER_MS   = 2500;  // after this long we assume the server was asleep
@@ -62,7 +62,7 @@ export const wakeServer = ({ force = false } = {}) => {
     signal: controller.signal,
   })
     .then(async (res) => {
-      // 503 = the server is awake but its database is not (Supabase pauses too)
+      // 503 = the server is awake but its database is not (free databases can pause)
       if (res.status === 503 && (await res.json().catch(() => null))?.db === 'down') {
         setState({ status: 'dbDown' });
         return false;
