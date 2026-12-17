@@ -2,7 +2,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { menu } from '../../../data';
 import axiosInstance from '../../../api/axios';
 import { IoSearch, IoCloseSharp, IoHomeOutline, IoFastFoodOutline, IoInformationCircleOutline, IoCallOutline, IoGlobeOutline } from "react-icons/io5";
 import { FaRegHeart, FaRegUser, FaBars, FaLeaf, FaSignOutAlt, FaChevronRight, FaHistory } from "react-icons/fa";
@@ -13,6 +12,15 @@ import { authService } from '../../../service/authService';
 
 
 const FONT_IMPORT = `@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Work+Sans:wght@400;500;600;700&display=swap');`;
+
+const menu = [
+  { id: 1, link: '/home', key: 'nav.home' },
+  { id: 2, link: '/menu', key: 'nav.menu' },
+  { id: 3, link: '/about', key: 'nav.about' },
+  { id: 4, link: '/contact', key: 'nav.contact' },
+  { id: 5, link: '/service', key: 'nav.service' },
+  { id: 6, link: '/reservation', key: 'nav.reservation' },
+];
 
 const Navbar = () => {
   const { t } = useTranslation();
@@ -110,7 +118,7 @@ const Navbar = () => {
               {t('nav.welcome')}
             </p>
             <div className="h-3 w-[1px] bg-white/15"></div>
-            <p className="text-[#E3A73A] font-semibold flex items-center gap-1.5"><IoCallOutline size={13} /> +855 972 321294</p>
+            <p className="text-[#E3A73A] font-semibold flex items-center gap-1.5"><IoCallOutline size={13} /> +855 12 345 678</p>
           </div>
 
           <div className="flex items-center gap-3 bg-white/[0.06] hover:bg-white/10 border border-white/10 rounded-full pl-3 pr-1 py-0.5 transition-colors">
